@@ -54,6 +54,7 @@ var (
 	port   = flag.Int("port", 51774, "UDP port for the phone")
 	site   = flag.String("page", "https://kodebuck.github.io/glassnotch-iphone-test/", "where the phone's page lives")
 	quiet  = flag.Bool("no-browser", false, "don't open the page with the code")
+	self   = flag.Bool("self", false, "only this PC can connect: for checking the sender itself")
 	secret = random(16)
 
 	mu     sync.Mutex
@@ -259,7 +260,11 @@ func main() {
 		serve(s)
 	})
 
-	link := fmt.Sprintf("%s#a=%s&p=%d&h=%s&k=%s", *site, strings.Join(addresses(), ","), *port, print, secret)
+	at := strings.Join(addresses(), ",")
+	if *self {
+		h3.Addr, at = fmt.Sprintf("127.0.0.1:%d", *port), "127.0.0.1"
+	}
+	link := fmt.Sprintf("%s#a=%s&p=%d&h=%s&k=%s", *site, at, *port, print, secret)
 	// The code to scan: a page only this PC can open.
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -285,12 +290,15 @@ func main() {
 	})
 	go http.Serve(l, local)
 
-	say("Ready on %s, UDP port %d", strings.Join(addresses(), ", "), *port)
+	say("Ready on %s, UDP port %d", at, *port)
+	if *self {
+		say("Link for this PC: %s", link)
+	}
 	if *quiet {
 		fmt.Println("LINK", link)
 	}
 	fmt.Println("\nKeep this window open during the test. Close it when you're done.")
-	if !*quiet && runtime.GOOS == "windows" {
+	if !*quiet && !*self && runtime.GOOS == "windows" {
 		_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", "http://"+host+"/").Start()
 	}
 	log.Fatal(wt.ListenAndServe())

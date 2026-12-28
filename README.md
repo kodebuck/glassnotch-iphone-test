@@ -7,6 +7,6 @@ A small test for the next version of [GlassNotch](https://github.com/kodebuck/Gl
 
 The phone and the PC talk directly over the local network with WebTransport (QUIC, TLS 1.3). The code on the PC's screen carries the fingerprint of the PC's certificate and a one-time secret, both after the `#`, a part of a link that browsers never send to a server. Files are written to storage piece by piece, or passed on to the browser's own download.
 
-To build the sender you need Go 1.26: `cd sender`, then `go build`.
+To build the sender you need Go 1.26: `cd sender`, then `go build -o GlassNotch-iPhone-test.exe`, then `START-IPHONE-TEST.cmd`.
 
 MIT licence. The QR code is drawn with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
